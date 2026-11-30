@@ -1,0 +1,5 @@
+# Default: core GUI deps. See also:
+#   requirements-core.txt
+#   requirements-win7.txt
+#   requirements-optional.txt
+-r requirements-core.txt

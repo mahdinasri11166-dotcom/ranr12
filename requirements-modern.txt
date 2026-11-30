@@ -1,0 +1,10 @@
+# Windows 10 / 11 (and Win8.1 modern path) — full local GGUF via llama-cpp-python
+-r requirements-core.txt
+llama-cpp-python>=0.2.90
+# Optional extras (uncomment or use requirements-optional.txt):
+# torch
+# transformers
+# onnxruntime
+# argostranslate>=1.9.0
+# fastapi>=0.100.0
+# uvicorn>=0.22.0
