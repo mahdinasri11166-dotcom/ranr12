@@ -1,0 +1,32 @@
+name: Build Modular (steps)
+on:
+  workflow_dispatch:
+  push:
+    paths: ["build/**", "scripts/python/**", "installer/**", "requirements*.txt"]
+permissions:
+  contents: read
+jobs:
+  modular:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 00 selftest
+        shell: pwsh
+        run: ./build/steps/00_selftest.ps1
+      - name: 10 env
+        shell: pwsh
+        run: ./build/steps/10_detect_env.ps1
+      - name: 30 pip core
+        shell: pwsh
+        run: ./build/steps/30_pip_core.ps1 -PythonExe python
+      - name: 35 modern (best-effort)
+        shell: pwsh
+        run: ./build/steps/35_pip_modern.ps1 -PythonExe python
+        continue-on-error: true
+      - name: 60 prune
+        shell: pwsh
+        run: ./build/steps/60_prune_payload.ps1

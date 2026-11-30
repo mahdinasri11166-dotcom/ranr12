@@ -1,0 +1,39 @@
+name: CI Selftest
+on:
+  push:
+    paths: ["scripts/python/**", "requirements*.txt", "version.json"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  selftest:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install core
+        shell: pwsh
+        run: |
+          python -m pip install -U pip
+          if (Test-Path requirements-core.txt) { python -m pip install -r requirements-core.txt }
+          else { python -m pip install customtkinter requests psutil Pillow numpy }
+      - name: AST check all modules
+        shell: pwsh
+        run: |
+          python -c @"
+          import ast
+          from pathlib import Path
+          for f in Path('scripts/python').glob('*.py'):
+              ast.parse(f.read_text(encoding='utf-8'))
+              print('OK', f.name)
+          "@
+      - name: Selftest
+        shell: pwsh
+        run: |
+          $env:PYTHONPATH = "scripts/python"
+          python scripts/python/selftest.py
+          python -c "import agent_tools; assert len(agent_tools.TOOLS) >= 30; print('TOOLS count OK', len(agent_tools.TOOLS))"
